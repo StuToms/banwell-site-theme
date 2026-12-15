@@ -3,30 +3,16 @@
    Platform:    MyClubPro V3
    Repository:  banwell-site-theme
    File:        banwell-theme.css
-   Version:     2.13.0
+   Version:     2.13.1
    Date:        15 December 2026
-   Build Notes: Desktop, Tablet, Mobile & Tables Hardening Pass:
-                - Scopes Section 8 .ratio overrides strictly to non-cover
-                  sponsor plaques, restoring Gallery thumbnails and the
-                  featured 1st Team mega-menu card image.
-                - Rebuilds Teams mega-menu into a compact grid with a 2-column
-                  Youth list, click + hover parity (.show / .open), faster
-                  0.18s transitions, and viewport max-height protection.
-                - Fixes Curator.io Sydney carousel card width overflow,
-                  image/text container alignment, 4-line clamp clipping, and
-                  high-contrast attribution text on the dark lounge backdrop.
-                - Hardens .form-select dropdowns against double arrows
-                  (including Chromium ::picker-icon) and height wrapping.
-                - Compacts Fixtures & Results tables and makes FA Full-Time
-                  .league-table fit 100% on 360px/390px mobile without clipping
-                  L, GD, or PTS columns.
-                - Fixes mobile header crest vs. England Accredited badge overlap
-                  using clean flexbox spacing (no nested absolute positioning).
-                - Fixes mobile overflow on inline Official Team Partner tables
-                  (border-collapse / CKEditor figure.table) across 8 team pages,
-                  un-squashes single-sponsor .col-12.col-lg-3 sidebars (U14 Utd),
-                  and keeps team sub-nav (.nav-teams) on a clean single row.
-                - Hides empty placeholder <img> elements with blank src.
+   Build Notes: Post-Verification Polish Pass:
+                - Fixes Teams mega-menu featured 1st Team .ratio-3x2 image
+                  collapse caused by .dropdown-menu *::before { content: none }.
+                - Eliminates mid-line bottom clipping on Curator.io .crt-post-text
+                  with exact 3-line clamp height and flex-shrink: 0.
+                - Spans sidebar headings (e.g. KIT SPONSORS on U14 United) full
+                  width (grid-column: 1 / -1) above mobile sponsor cards.
+                - Retains all v2.13.0 desktop, tablet, mobile & table fixes.
    ========================================================================== */
 
 /* --- 1. FONTS & DESIGN TOKENS --- */
@@ -235,10 +221,10 @@ section.position-relative .container {
 /* Media frame (Sydney theme places image inside .crt-post-content on image posts) */
 #curator-feed-default-feed-layout .crt-post-media,
 #curator-feed-default-feed-layout .crt-post-has-image .crt-post-content {
-  flex: 0 0 215px !important;
-  height: 215px !important;
-  max-height: 215px !important;
-  min-height: 215px !important;
+  flex: 0 0 200px !important;
+  height: 200px !important;
+  max-height: 200px !important;
+  min-height: 200px !important;
   padding: 0 !important;
   overflow: hidden !important;
   background: #1a1f29 !important;
@@ -280,18 +266,24 @@ section.position-relative .container {
 #curator-feed-default-feed-layout .crt-post-c-text,
 #curator-feed-default-feed-layout [class*="crt-post-text"],
 #curator-feed-default-feed-layout .crt-post-desc {
-  padding: 4px 14px 0 14px !important;
-  margin-bottom: 10px !important;
+  padding: 0 14px !important;
+  margin: 4px 0 8px 0 !important;
+  flex: 0 0 auto !important;
   overflow: hidden !important;
   display: -webkit-box !important;
-  -webkit-line-clamp: 4 !important;
+  -webkit-line-clamp: 3 !important;
   -webkit-box-orient: vertical !important;
   text-overflow: ellipsis !important;
   line-height: 1.45 !important;
-  max-height: calc(1.45em * 4 + 4px) !important;
+  max-height: calc(1.45em * 3) !important;
   color: #334155 !important;
   font-size: 13px !important;
   box-sizing: border-box !important;
+}
+
+#curator-feed-default-feed-layout .crt-post-footer {
+  margin-top: auto !important;
+  flex-shrink: 0 !important;
 }
 
 /* Readable Curator.io attribution on dark stadium lounge card */
@@ -637,8 +629,8 @@ div[class*="report"]:has(a[href*="/match-report"]),
   background: transparent !important;
 }
 
-.dropdown-menu *::before,
-.dropdown-menu *::after {
+.dropdown-menu *:not(.ratio)::before,
+.dropdown-menu *:not(.ratio)::after {
   content: none !important;
 }
 
@@ -730,6 +722,13 @@ div[class*="report"]:has(a[href*="/match-report"]),
   border-radius: 6px !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+}
+
+.dropdown-menu .ratio-cover {
+  aspect-ratio: 3 / 2 !important;
+  min-height: 160px !important;
+  overflow: hidden !important;
+  border-radius: 6px !important;
 }
 
 .dropdown-menu .ratio-cover img {
@@ -1251,6 +1250,11 @@ select.form-select::picker-icon {
     padding-right: 0 !important;
   }
 
+  .col-12.col-lg-3 > h2,
+  .col-12.col-lg-3 > h3,
+  .col-12.col-lg-3 > .h2,
+  .col-12.col-lg-3 > .h5,
+  .col-12.col-lg-3 > .row > [class*="col-"]:has(> h2, > h3, > .h5),
   .col-12.col-lg-3 > .card:not(:has(img[src*="sponsor"])):not(:has(.ratio-contain)) {
     grid-column: 1 / -1 !important;
     margin-bottom: 8px !important;
