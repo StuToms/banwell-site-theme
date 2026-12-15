@@ -3,16 +3,18 @@
    Platform:    MyClubPro V3
    Repository:  banwell-site-theme
    File:        banwell-theme.css
-   Version:     2.13.1
+   Version:     2.13.2
    Date:        15 December 2026
-   Build Notes: Post-Verification Polish Pass:
-                - Fixes Teams mega-menu featured 1st Team .ratio-3x2 image
-                  collapse caused by .dropdown-menu *::before { content: none }.
-                - Eliminates mid-line bottom clipping on Curator.io .crt-post-text
-                  with exact 3-line clamp height and flex-shrink: 0.
-                - Spans sidebar headings (e.g. KIT SPONSORS on U14 United) full
-                  width (grid-column: 1 / -1) above mobile sponsor cards.
-                - Retains all v2.13.0 desktop, tablet, mobile & table fixes.
+   Build Notes: Site-Wide Typography Unification:
+                - Normalizes legacy copy-pasted inline CMS fonts (Helvetica
+                  Neue, Arial, Open Sans, Calibri, etc.) inside .wysiwyg,
+                  cards, forms, tables, and .league-table to Montserrat while
+                  preserving FontAwesome icons and Bebas Neue headings/buttons.
+                - Relaxes cramped inline line-height:normal on legacy pasted
+                  CMS paragraphs/lists to 1.6 for consistent readability.
+                - Unifies .table th and .button display headings from Fjalla
+                  One to Bebas Neue to match the site's two-font system.
+                - Retains all v2.13.0–2.13.1 desktop, tablet, mobile & table fixes.
    ========================================================================== */
 
 /* --- 1. FONTS & DESIGN TOKENS --- */
@@ -78,10 +80,68 @@ section,
   z-index: 1 !important;
 }
 
+/* Site-Wide Body Typography Unification:
+   Overrides copy-pasted CMS inline fonts (Helvetica Neue, Arial, etc.) via
+   zero-specificity :where() so Bebas Neue headings/buttons and icons stay intact */
+:where(
+  .wysiwyg,
+  .wysiwyg p,
+  .wysiwyg li,
+  .wysiwyg ul,
+  .wysiwyg ol,
+  .wysiwyg font,
+  .wysiwyg blockquote,
+  .wysiwyg dd,
+  .wysiwyg dt,
+  .wysiwyg td,
+  .wysiwyg th,
+  .wysiwyg strong,
+  .wysiwyg em,
+  .wysiwyg b,
+  .wysiwyg u,
+  .wysiwyg div:not([style*="Bebas" i]),
+  .wysiwyg span:not([class*="fa"]):not([style*="Bebas" i]),
+  .wysiwyg a:not(.bfc-btn):not(.btn):not(.button):not(.border-button):not([style*="Bebas" i]),
+  .card-body p,
+  .card-body li,
+  .card-body dd,
+  .card-body dt,
+  .table td,
+  .dropdown-item,
+  .form-control,
+  .form-select,
+  .form-label,
+  footer
+) {
+  font-family: 'Montserrat', sans-serif !important;
+}
+
+/* Override public.v3.css !important Open Sans on FA Full-Time league tables */
+.league-table tbody tr td[style],
+.league-table table tbody tr td a[style] {
+  font-family: 'Montserrat', sans-serif !important;
+}
+
+/* Relax cramped inline line-height:normal on copy-pasted legacy CMS pages */
+:where(
+  .wysiwyg p[style*="line-height: normal" i],
+  .wysiwyg p[style*="line-height:normal" i],
+  .wysiwyg li[style*="line-height: normal" i],
+  .wysiwyg li[style*="line-height:normal" i]
+) {
+  line-height: 1.6 !important;
+}
+
+/* Site-Wide Display Typography Unification (replaces stray Fjalla One with Bebas Neue) */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
+h1 a, h2 a, h3 a, h4 a, h5 a, h6 a,
+h1 span:not([class*="fa"]), h2 span:not([class*="fa"]), h3 span:not([class*="fa"]),
+h4 span:not([class*="fa"]), h5 span:not([class*="fa"]), h6 span:not([class*="fa"]),
 #team-name,
 .fjalla-text,
+.table th,
+.button,
 .border-button,
 .btn-primary,
 .nav-link {
