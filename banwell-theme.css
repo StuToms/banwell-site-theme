@@ -3,25 +3,16 @@
    Platform:    MyClubPro V3
    Repository:  banwell-site-theme
    File:        banwell-theme.css
-   Version:     2.14.0
+   Version:     2.14.1
    Date:        17 December 2026
-   Build Notes: Full Project Team Hardening & Reliability Pass:
-                - Scopes homepage match-report hiding so team fixtures tables
-                  can never be hidden if a match report link is published.
-                - Removes risky 9th-column hiding on mobile league tables so
-                  GD/PTS can never disappear on wider FA Full-Time tables.
-                - Scopes dropdown hiding to the header navbar and lowers header
-                  stacking order so popups and lightboxes stay cleanly on top.
-                - Fixes mobile team tab sizing (15px) and mobile sponsor logo
-                  reset so neither is overridden by desktop rules.
-                - Fixes Curator.io carousel arrow squeeze on phones/tablets and
-                  removes conflicting width override.
-                - Flows the 2-column Youth menu top-to-bottom by age and cleans
-                  up the tablet menu gap and 1024px sidebar alignment.
-                - Fixes bold/italic font consistency inside headings, brightens
-                  red text on dark backgrounds for readability, adds taller
-                  mobile tap spacing on policy links, speeds up page fades, and
-                  respects reduced-motion settings.
+   Build Notes: Mobile Facebook Feed Grid Polish:
+                - Lets the Curator.io card expand cleanly below 768px so
+                  "Powered by Curator.io" sits underneath the 2-column photo
+                  grid with zero overlap.
+                - Replaces the desktop 200px image height with a true 1:1
+                  square frame on mobile grid tiles (less poster cropping) and
+                  adds subtle spacing and rounded corners between tiles.
+                - Retains all v2.14.0 fixes.
    ========================================================================== */
 
 /* --- 1. FONTS & DESIGN TOKENS --- */
@@ -1351,6 +1342,64 @@ select.form-select::picker-icon {
   .bfc-home-cards {
     grid-template-columns: 1fr !important;
     gap: 12px !important;
+  }
+
+  /* Mobile Curator.io 2-Column Photo Grid: clean spacing & zero logo overlap */
+  .bfc-curator-card:has(.crt-widget-grid),
+  .bfc-curator-card:has(.crt-grid) {
+    max-height: none !important;
+    height: auto !important;
+    padding-bottom: 14px !important;
+  }
+
+  #curator-feed-default-feed-layout.crt-widget-grid,
+  #curator-feed-default-feed-layout.crt-grid {
+    height: auto !important;
+    max-height: none !important;
+    padding-bottom: 0 !important;
+    overflow: visible !important;
+  }
+
+  #curator-feed-default-feed-layout.crt-widget-grid .crt-grid-col2,
+  #curator-feed-default-feed-layout.crt-grid .crt-grid-col2,
+  #curator-feed-default-feed-layout.crt-widget-grid .crt-feed-window {
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden !important;
+  }
+
+  #curator-feed-default-feed-layout.crt-widget-grid .crt-grid-post {
+    padding: 3px !important;
+    box-sizing: border-box !important;
+  }
+
+  #curator-feed-default-feed-layout.crt-widget-grid .crt-grid-post.crt-post-has-image .crt-post-content {
+    flex: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 4px !important;
+    overflow: hidden !important;
+  }
+
+  #curator-feed-default-feed-layout.crt-widget-grid .crt-grid-post img {
+    border-radius: 4px !important;
+  }
+
+  #curator-feed-default-feed-layout.crt-widget-grid a.crt-logo,
+  #curator-feed-default-feed-layout.crt-grid a.crt-logo {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    display: block !important;
+    width: 100% !important;
+    text-align: right !important;
+    margin-top: 10px !important;
+    padding-bottom: 2px !important;
   }
 
   /* Sidebar Grid: Scoped to .col-12.col-lg-3 so Gallery & /sponsors grids never squash */
