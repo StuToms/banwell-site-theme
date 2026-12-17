@@ -3,18 +3,25 @@
    Platform:    MyClubPro V3
    Repository:  banwell-site-theme
    File:        banwell-theme.css
-   Version:     2.13.2
-   Date:        15 December 2026
-   Build Notes: Site-Wide Typography Unification:
-                - Normalizes legacy copy-pasted inline CMS fonts (Helvetica
-                  Neue, Arial, Open Sans, Calibri, etc.) inside .wysiwyg,
-                  cards, forms, tables, and .league-table to Montserrat while
-                  preserving FontAwesome icons and Bebas Neue headings/buttons.
-                - Relaxes cramped inline line-height:normal on legacy pasted
-                  CMS paragraphs/lists to 1.6 for consistent readability.
-                - Unifies .table th and .button display headings from Fjalla
-                  One to Bebas Neue to match the site's two-font system.
-                - Retains all v2.13.0–2.13.1 desktop, tablet, mobile & table fixes.
+   Version:     2.14.0
+   Date:        17 December 2026
+   Build Notes: Full Project Team Hardening & Reliability Pass:
+                - Scopes homepage match-report hiding so team fixtures tables
+                  can never be hidden if a match report link is published.
+                - Removes risky 9th-column hiding on mobile league tables so
+                  GD/PTS can never disappear on wider FA Full-Time tables.
+                - Scopes dropdown hiding to the header navbar and lowers header
+                  stacking order so popups and lightboxes stay cleanly on top.
+                - Fixes mobile team tab sizing (15px) and mobile sponsor logo
+                  reset so neither is overridden by desktop rules.
+                - Fixes Curator.io carousel arrow squeeze on phones/tablets and
+                  removes conflicting width override.
+                - Flows the 2-column Youth menu top-to-bottom by age and cleans
+                  up the tablet menu gap and 1024px sidebar alignment.
+                - Fixes bold/italic font consistency inside headings, brightens
+                  red text on dark backgrounds for readability, adds taller
+                  mobile tap spacing on policy links, speeds up page fades, and
+                  respects reduced-motion settings.
    ========================================================================== */
 
 /* --- 1. FONTS & DESIGN TOKENS --- */
@@ -22,6 +29,7 @@
 
 :root {
   --banwell-red: #b3001b;
+  --banwell-red-on-dark: #ff4d67;
   --banwell-dark-red: #800010;
   --banwell-black: #000000;
   --banwell-charcoal: #0e1117;
@@ -38,11 +46,23 @@
 }
 
 ::view-transition-old(root) {
-  animation: 0.32s cubic-bezier(0.4, 0, 1, 1) both bfcFadeOut;
+  animation: 0.16s cubic-bezier(0.4, 0, 1, 1) both bfcFadeOut;
 }
 
 ::view-transition-new(root) {
-  animation: 0.42s cubic-bezier(0.22, 1, 0.36, 1) both bfcFadeIn;
+  animation: 0.22s cubic-bezier(0.22, 1, 0.36, 1) both bfcFadeIn;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @keyframes bfcFadeOut {
@@ -64,7 +84,7 @@ body {
   font-family: 'Montserrat', sans-serif !important;
   color: var(--banwell-text);
   background-color: var(--banwell-page-bg) !important;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Hide unpopulated CMS template placeholder images */
@@ -73,11 +93,9 @@ img:not([src]) {
   display: none !important;
 }
 
-main,
-section,
-.main-content {
-  position: relative !important;
-  z-index: 1 !important;
+/* Soft loading background behind embedded maps */
+iframe[src*="google.com/maps"] {
+  background-color: #e2e8f0;
 }
 
 /* Site-Wide Body Typography Unification:
@@ -85,16 +103,16 @@ section,
    zero-specificity :where() so Bebas Neue headings/buttons and icons stay intact */
 :where(
   .wysiwyg,
-  .wysiwyg p,
-  .wysiwyg li,
+  .wysiwyg p:not([style*="Bebas" i]),
+  .wysiwyg li:not([style*="Bebas" i]),
   .wysiwyg ul,
   .wysiwyg ol,
   .wysiwyg font,
   .wysiwyg blockquote,
   .wysiwyg dd,
   .wysiwyg dt,
-  .wysiwyg td,
-  .wysiwyg th,
+  .wysiwyg td:not([style*="Bebas" i]),
+  .wysiwyg th:not([style*="Bebas" i]),
   .wysiwyg strong,
   .wysiwyg em,
   .wysiwyg b,
@@ -136,6 +154,10 @@ section,
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
 h1 a, h2 a, h3 a, h4 a, h5 a, h6 a,
+h1 strong, h2 strong, h3 strong, h4 strong, h5 strong, h6 strong,
+h1 b, h2 b, h3 b, h4 b, h5 b, h6 b,
+h1 em, h2 em, h3 em, h4 em, h5 em, h6 em,
+h1 u, h2 u, h3 u, h4 u, h5 u, h6 u,
 h1 span:not([class*="fa"]), h2 span:not([class*="fa"]), h3 span:not([class*="fa"]),
 h4 span:not([class*="fa"]), h5 span:not([class*="fa"]), h6 span:not([class*="fa"]),
 #team-name,
@@ -146,6 +168,7 @@ h4 span:not([class*="fa"]), h5 span:not([class*="fa"]), h6 span:not([class*="fa"
 .btn-primary,
 .nav-link {
   font-family: 'Bebas Neue', sans-serif !important;
+  font-weight: 400 !important;
   letter-spacing: 1px !important;
 }
 
@@ -176,6 +199,10 @@ section.position-relative .container {
   max-width: 1140px !important;
   width: 95% !important;
   padding-top: 18px !important;
+}
+
+.home-hero-pad-bottom {
+  padding-bottom: 2.25rem !important;
 }
 
 /* Suppress MyClubPro's right-hand ghost column */
@@ -213,12 +240,11 @@ section.position-relative .container {
 
 /* --- 4. CURATOR.IO CHARCOAL STADIUM CARD & CAROUSEL LOCK --- */
 .bfc-curator-card {
-  backdrop-filter: blur(8px) !important;
-  background: rgba(12, 12, 12, 0.92) !important;
+  background: rgba(12, 12, 12, 0.96) !important;
   border-left: 5px solid var(--banwell-red) !important;
   border-radius: 6px !important;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
-  max-height: 565px !important;
+  max-height: 580px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
 }
@@ -252,7 +278,6 @@ section.position-relative .container {
 #curator-feed-default-feed-layout .crt-post {
   min-width: 0 !important;
   max-width: 100% !important;
-  width: auto !important;
   height: 420px !important;
   max-height: 420px !important;
   background: transparent !important;
@@ -324,7 +349,6 @@ section.position-relative .container {
 
 #curator-feed-default-feed-layout .crt-post-text,
 #curator-feed-default-feed-layout .crt-post-c-text,
-#curator-feed-default-feed-layout [class*="crt-post-text"],
 #curator-feed-default-feed-layout .crt-post-desc {
   padding: 0 14px !important;
   margin: 4px 0 8px 0 !important;
@@ -332,10 +356,11 @@ section.position-relative .container {
   overflow: hidden !important;
   display: -webkit-box !important;
   -webkit-line-clamp: 3 !important;
+  line-clamp: 3 !important;
   -webkit-box-orient: vertical !important;
   text-overflow: ellipsis !important;
   line-height: 1.45 !important;
-  max-height: calc(1.45em * 3) !important;
+  max-height: calc(1.45em * 3 + 2px) !important;
   color: #334155 !important;
   font-size: 13px !important;
   box-sizing: border-box !important;
@@ -375,12 +400,12 @@ section.position-relative .container {
 }
 
 /* --- 5. IMPERMEABLE HEADER & SEAMLESS NAVIGATION BAR --- */
-header,
+body > header,
 #header,
 .header,
 .main-header {
   position: relative !important;
-  z-index: 9999999 !important;
+  z-index: 1020 !important;
   background-color: var(--banwell-black) !important;
   border: none !important;
   box-shadow: none !important;
@@ -400,7 +425,7 @@ header,
 }
 
 #slogan {
-  color: var(--banwell-muted) !important;
+  color: #94a3b8 !important;
 }
 
 #badge {
@@ -414,12 +439,12 @@ header,
 }
 
 nav.club-colour-bg,
-header .club-colour-bg,
+body > header .club-colour-bg,
 .navbar,
 .navbar-default,
 .header-navigation {
   position: relative !important;
-  z-index: 9999999 !important;
+  z-index: 1025 !important;
   background-color: var(--banwell-black) !important;
   border-top: none !important;
   border-bottom: 2px solid var(--banwell-red) !important;
@@ -460,7 +485,7 @@ header .club-colour-bg,
 .navbar-nav > li.active > a,
 .navbar-nav .nav-link:hover,
 .navbar-nav .active > .nav-link {
-  color: var(--banwell-red) !important;
+  color: var(--banwell-red-on-dark) !important;
   background: transparent !important;
 }
 
@@ -487,7 +512,6 @@ header .club-colour-bg,
 a.button.club-colour-bg,
 .button.club-colour-bg {
   position: static !important;
-  z-index: 1 !important;
   background-color: var(--banwell-red) !important;
   border: 1px solid var(--banwell-dark-red) !important;
   color: #ffffff !important;
@@ -571,11 +595,11 @@ div[style*="12,12,12"] a[href*="visiting-teams"]:hover {
   color: #ffffff !important;
 }
 
-/* Homepage: Hide Recent Match Reports */
-[class*="col-"]:has(a[href*="/match-report"]),
-div[class*="report"]:has(a[href*="/match-report"]),
-.card:has(a[href*="/match-report"]),
-.panel:has(a[href*="/match-report"]) {
+/* Homepage Only: Hide Recent Match Reports widget (never affects team fixtures tables) */
+body:has(.bfc-home-container) [class*="col-"]:has(a[href*="/match-report"]):not(:has(.bfc-home-container)):not(:has(table.table)),
+body:has(.bfc-home-container) div[class*="report"]:has(a[href*="/match-report"]):not(:has(table.table)),
+body:has(.bfc-home-container) .card:has(a[href*="/match-report"]):not(:has(.bfc-home-container)):not(:has(table.table)),
+body:has(.bfc-home-container) .panel:has(a[href*="/match-report"]):not(:has(.bfc-home-container)):not(:has(table.table)) {
   display: none !important;
 }
 
@@ -583,10 +607,11 @@ div[class*="report"]:has(a[href*="/match-report"]),
    7. BIDIRECTIONAL DROPDOWNS & MUTUAL EXCLUSION HOVER CONTROLS
    ========================================================================== */
 
-.dropdown-menu {
+body > header .dropdown-menu,
+.navbar .dropdown-menu {
   position: absolute !important;
   top: 100% !important;
-  z-index: 10000000 !important;
+  z-index: 1030 !important;
   background: var(--banwell-charcoal) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-top: 3px solid var(--banwell-red) !important;
@@ -597,16 +622,14 @@ div[class*="report"]:has(a[href*="/match-report"]),
   opacity: 0 !important;
   visibility: hidden !important;
   transform: translate3d(0, -8px, 0) !important;
-  transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-              visibility 0.18s !important;
+  transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.16s !important;
   pointer-events: none !important;
   isolation: isolate !important;
 }
 
-/* Support both hover and Bootstrap click (.show / .open) toggles */
-.navbar-nav > li:not(.bfc-closed):hover > .dropdown-menu,
-.navbar-nav > li.mega-menu:not(.bfc-closed):hover .dropdown-menu,
+/* Click toggles (.show / .open) work on all devices */
 .navbar-nav > li.show:not(.bfc-closed) > .dropdown-menu,
 .navbar-nav > li.open:not(.bfc-closed) > .dropdown-menu,
 .navbar-nav > li:not(.bfc-closed) .dropdown-menu.show {
@@ -614,6 +637,17 @@ div[class*="report"]:has(a[href*="/match-report"]),
   visibility: visible !important;
   transform: translate3d(0, 0, 0) !important;
   pointer-events: auto !important;
+}
+
+/* Hover-to-open applies only on devices with a real pointer (prevents stuck touch menus) */
+@media (hover: hover) {
+  .navbar-nav > li:not(.bfc-closed):hover > .dropdown-menu,
+  .navbar-nav > li.mega-menu:not(.bfc-closed):hover .dropdown-menu {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translate3d(0, 0, 0) !important;
+    pointer-events: auto !important;
+  }
 }
 
 .navbar-nav > li.bfc-closed .dropdown-menu,
@@ -670,11 +704,15 @@ div[class*="report"]:has(a[href*="/match-report"]),
   break-inside: auto !important;
 }
 
-.dropdown-menu .team-list-columns > li:has(a[href*="/team/category/youth"]) > ul {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+/* Flow Youth teams top-to-bottom in 2 columns (U18 -> U7) for easier scanning */
+.dropdown-menu .team-list-columns > li:has(a[href*="/team/category/youth"], a[href*="/teams/youth"]) > ul {
+  display: block !important;
+  column-count: 2 !important;
   column-gap: 16px !important;
-  row-gap: 2px !important;
+}
+
+.dropdown-menu .team-list-columns > li:has(a[href*="/team/category/youth"], a[href*="/teams/youth"]) > ul > li {
+  break-inside: avoid !important;
 }
 
 .dropdown-menu ul,
@@ -720,19 +758,20 @@ div[class*="report"]:has(a[href*="/match-report"]),
   text-decoration: none !important;
 }
 
-.dropdown-menu:not(.mega-menu):not(.mega-dropdown-menu) a {
+.navbar .dropdown-menu:not(.mega-menu):not(.mega-dropdown-menu) a {
   display: block !important;
   padding: 10px 22px !important;
   line-height: 1.4 !important;
   border: none !important;
-  transition: all 0.2s ease-in-out !important;
+  border-left: 3px solid transparent !important;
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, padding-left 0.2s ease-in-out !important;
 }
 
-.dropdown-menu:not(.mega-menu):not(.mega-dropdown-menu) a:hover {
+.navbar .dropdown-menu:not(.mega-menu):not(.mega-dropdown-menu) a:hover {
   background: rgba(179, 0, 27, 0.22) !important;
   color: #ffffff !important;
   padding-left: 26px !important;
-  border-left: 3px solid var(--banwell-red) !important;
+  border-left-color: var(--banwell-red-on-dark) !important;
 }
 
 .dropdown-menu [class*="col-"] h2,
@@ -746,7 +785,7 @@ div[class*="report"]:has(a[href*="/match-report"]),
 .dropdown-menu [class*="col-"] .position-relative h3 a {
   display: inline-block !important;
   font-family: 'Bebas Neue', sans-serif !important;
-  color: var(--banwell-red) !important;
+  color: var(--banwell-red-on-dark) !important;
   font-size: 22px !important;
   letter-spacing: 1px !important;
   text-transform: uppercase !important;
@@ -758,7 +797,7 @@ div[class*="report"]:has(a[href*="/match-report"]),
   vertical-align: middle !important;
 }
 
-.dropdown-menu [class*="col-"] a:not([href*="/team/category/"]):not([href*="/teams/adults"]):not([href*="/teams/youth"]):not([href*="/teams/girls"]):not(.stretched-link):not(.title),
+.dropdown-menu [class*="col-"] a:where(:not([href*="/team/category/"]):not([href*="/teams/adults"]):not([href*="/teams/youth"]):not([href*="/teams/girls"]):not(.stretched-link):not(.title)),
 .dropdown-menu .team-menu-item a {
   display: block !important;
   color: #ffffff !important;
@@ -766,16 +805,17 @@ div[class*="report"]:has(a[href*="/match-report"]),
   font-size: 13px !important;
   font-weight: 500 !important;
   padding: 6px 8px !important;
+  border-left: 2px solid transparent !important;
   border-radius: 3px !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, padding-left 0.2s ease !important;
 }
 
-.dropdown-menu [class*="col-"] a:not([href*="/team/category/"]):not([href*="/teams/adults"]):not([href*="/teams/youth"]):not([href*="/teams/girls"]):not(.stretched-link):not(.title):hover,
+.dropdown-menu [class*="col-"] a:where(:not([href*="/team/category/"]):not([href*="/teams/adults"]):not([href*="/teams/youth"]):not([href*="/teams/girls"]):not(.stretched-link):not(.title)):hover,
 .dropdown-menu .team-menu-item a:hover {
   background: rgba(179, 0, 27, 0.28) !important;
   color: #ffffff !important;
   padding-left: 12px !important;
-  border-left: 2px solid var(--banwell-red) !important;
+  border-left-color: var(--banwell-red-on-dark) !important;
 }
 
 .dropdown-menu img {
@@ -801,11 +841,11 @@ div[class*="report"]:has(a[href*="/match-report"]),
    8. EXECUTIVE SPONSOR PLAQUES (SIDEBAR)
    ========================================================================== */
 
-.col-lg-3 .card:has(img),
-.col-lg-3 .panel:has(img),
+.col-lg-3 .card:has(img):not(:has(.ratio-cover)),
+.col-lg-3 .panel:has(img):not(:has(.ratio-cover)),
 .col-lg-3 div[class*="sponsor"],
 aside [class*="sponsor"] {
-  background: #ffffff !important;
+  background: var(--banwell-card-bg) !important;
   border: 1px solid #e2e8f0 !important;
   border-top: 3px solid var(--banwell-red) !important;
   border-radius: 8px !important;
@@ -817,22 +857,25 @@ aside [class*="sponsor"] {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease !important;
 }
 
-.col-lg-3 .card:has(img):hover,
-.col-lg-3 div[class*="sponsor"]:hover {
+.col-lg-3 .card:has(img):not(:has(.ratio-cover)):hover,
+.col-lg-3 .panel:has(img):not(:has(.ratio-cover)):hover,
+.col-lg-3 div[class*="sponsor"]:hover,
+aside [class*="sponsor"]:hover {
   transform: translateY(-3px) !important;
-  border-color: #cbd5e1 !important;
+  border-right-color: #cbd5e1 !important;
+  border-bottom-color: #cbd5e1 !important;
+  border-left-color: #cbd5e1 !important;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08) !important;
 }
 
-.col-lg-3 .card:has(img) .card-body,
-.col-lg-3 .card .card-body:has(img) {
+.col-lg-3 .card:has(img):not(:has(.ratio-cover)) .card-body {
   padding: 16px 12px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   height: 120px !important;
   min-height: 120px !important;
-  background: #ffffff !important;
+  background: var(--banwell-card-bg) !important;
   overflow: hidden !important;
 }
 
@@ -855,10 +898,9 @@ aside [class*="sponsor"] {
   content: none !important;
 }
 
-.col-lg-3 .card:has(img) .ratio:not(.ratio-cover) img,
+.col-lg-3 .card:has(img) .ratio:where(:not(.ratio-cover)) img,
 .col-lg-3 .card:has(img):not(:has(.ratio-cover)) img {
   position: static !important;
-  max-height: 96px !important;
   height: 90px !important;
   max-width: 92% !important;
   width: auto !important;
@@ -872,7 +914,7 @@ aside [class*="sponsor"] {
   border: none !important;
 }
 
-.col-lg-3 .card:has(img) .card-footer {
+.col-lg-3 .card:has(img):not(:has(.ratio-cover)) .card-footer {
   background: #f8fafc !important;
   border-top: 1px solid #e2e8f0 !important;
   padding: 7px 12px !important;
@@ -880,10 +922,10 @@ aside [class*="sponsor"] {
   border-radius: 0 !important;
 }
 
-.col-lg-3 .card:has(img) .card-footer h2,
-.col-lg-3 .card:has(img) .card-footer .h5,
-.col-lg-3 .card:has(img) .card-footer p,
-.col-lg-3 .card:has(img) .card-footer span {
+.col-lg-3 .card:has(img):not(:has(.ratio-cover)) .card-footer h2,
+.col-lg-3 .card:has(img):not(:has(.ratio-cover)) .card-footer .h5,
+.col-lg-3 .card:has(img):not(:has(.ratio-cover)) .card-footer p,
+.col-lg-3 .card:has(img):not(:has(.ratio-cover)) .card-footer span {
   font-family: 'Bebas Neue', sans-serif !important;
   font-size: 13.5px !important;
   letter-spacing: 1.2px !important;
@@ -899,7 +941,7 @@ aside [class*="sponsor"] {
    ========================================================================== */
 
 .bfc-sponsor-lounge {
-  background: #0e1117 !important;
+  background: var(--banwell-charcoal) !important;
   border-left: 5px solid var(--banwell-red) !important;
   border-radius: 8px !important;
   padding: 24px !important;
@@ -931,7 +973,7 @@ aside [class*="sponsor"] {
 .bfc-sponsor-lounge-header span {
   font-family: 'Montserrat', sans-serif !important;
   font-size: 12px !important;
-  color: var(--banwell-red) !important;
+  color: var(--banwell-red-on-dark) !important;
   font-weight: 700 !important;
   letter-spacing: 0.8px !important;
   text-transform: uppercase !important;
@@ -1033,11 +1075,11 @@ select.form-select::picker-icon {
 }
 
 /* Keep short Date / KO / Home-Away / Result / Form cells on a single line */
-.table-responsive > table.table td:nth-child(1),
-.table-responsive > table.table td:nth-child(2),
-.table-responsive > table.table td:nth-child(3),
-.table-responsive > table.table td:nth-child(6),
-.table-responsive > table.table td:nth-child(7) {
+.table-responsive > table.table td:not([colspan]):nth-child(1),
+.table-responsive > table.table td:not([colspan]):nth-child(2),
+.table-responsive > table.table td:not([colspan]):nth-child(3),
+.table-responsive > table.table td:not([colspan]):nth-child(6),
+.table-responsive > table.table td:not([colspan]):nth-child(7) {
   white-space: nowrap !important;
 }
 
@@ -1055,20 +1097,16 @@ select.form-select::picker-icon {
    10. CROSS-DEVICE RESPONSIVE HARDENING & MOBILE HEADER ENHANCEMENT
    ========================================================================== */
 
-/* Tablet Breakpoints (768px – 1199.98px) */
+/* Tablet Breakpoints (992px – 1199.98px) */
 @media (max-width: 1199.98px) {
   #team-name {
     font-size: 26px !important;
   }
-  
+
   .charter-standard img {
     height: 50px !important;
   }
 
-  .col-lg-3 {
-    margin-top: 24px !important;
-  }
-  
   iframe[src*="google.com/maps"] {
     width: 100% !important;
     max-height: 340px !important;
@@ -1076,10 +1114,11 @@ select.form-select::picker-icon {
 
   .dropdown-menu .team-list-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: dense !important;
     gap: 16px !important;
   }
 
-  .dropdown-menu .team-list-columns > li:has(a[href*="/team/category/youth"]) {
+  .dropdown-menu .team-list-columns > li:has(a[href*="/team/category/youth"], a[href*="/teams/youth"]) {
     grid-column: 1 / -1 !important;
   }
 
@@ -1090,11 +1129,40 @@ select.form-select::picker-icon {
   }
 }
 
-/* Tablet: Feature Cards Column Wrap */
+/* Tablet Portrait & Below (< 992px) */
 @media (max-width: 991.98px) {
+  .col-lg-3 {
+    margin-top: 24px !important;
+  }
+
   .bfc-home-cards {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
     gap: 12px !important;
+  }
+
+  /* Overlay Curator carousel arrows on phones & tablets so cards keep full width */
+  #curator-feed-default-feed-layout .crt-carousel-feed.crt-controls-outside {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  #curator-feed-default-feed-layout .crt-carousel-prev,
+  #curator-feed-default-feed-layout .crt-carousel-next,
+  #curator-feed-default-feed-layout .crt-feed-carousel-prev,
+  #curator-feed-default-feed-layout .crt-feed-carousel-next {
+    width: 34px !important;
+    height: 34px !important;
+    top: 95px !important;
+  }
+
+  #curator-feed-default-feed-layout .crt-carousel-prev,
+  #curator-feed-default-feed-layout .crt-feed-carousel-prev {
+    left: 6px !important;
+  }
+
+  #curator-feed-default-feed-layout .crt-carousel-next,
+  #curator-feed-default-feed-layout .crt-feed-carousel-next {
+    right: 6px !important;
   }
 }
 
@@ -1185,10 +1253,17 @@ select.form-select::picker-icon {
     flex: 0 0 auto !important;
   }
 
-  .nav-teams .nav-link {
-    font-size: 16px !important;
-    padding: 8px 10px !important;
+  .nav.nav-teams .nav-link,
+  .nav:not(.navbar-nav).nav-teams .nav-link {
+    font-size: 15px !important;
+    padding: 8px 8px !important;
     white-space: nowrap !important;
+  }
+
+  /* Comfortable vertical tap targets on policy link lists */
+  .wysiwyg ul li a {
+    display: inline-block;
+    padding: 7px 0;
   }
 
   /* Mobile Fixtures & FA Full-Time League Table Hardening */
@@ -1215,27 +1290,29 @@ select.form-select::picker-icon {
   }
 
   .league-table tbody tr td[style] {
-    font-size: 11.5px !important;
-    padding: 6px 2px !important;
+    font-size: 11px !important;
+    padding: 5px 1.5px !important;
     line-height: 1.25 !important;
     white-space: nowrap !important;
   }
 
-  /* Allow long team names to wrap so POS..PTS all fit cleanly inside 360px/390px */
-  .league-table tbody tr td:nth-child(2)[style],
-  .league-table tbody tr td:nth-child(2) a[style] {
+  /* Allow long team names to wrap so all columns fit cleanly inside 360px/390px */
+  .league-table tbody tr td:nth-child(2)[style] {
     white-space: normal !important;
-    word-break: break-word !important;
+    overflow-wrap: break-word !important;
     text-align: left !important;
-    font-size: 12px !important;
+    font-size: 11.5px !important;
     line-height: 1.25 !important;
     padding-left: 4px !important;
     padding-right: 4px !important;
   }
 
-  /* Drop empty trailing spacer column on mobile to reclaim horizontal space */
-  .league-table tbody tr td:nth-child(9) {
-    display: none !important;
+  .league-table tbody tr td:nth-child(2) a[style] {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    padding: 0 !important;
   }
 
   /* Mobile In-Card Hero Typography */
@@ -1276,18 +1353,10 @@ select.form-select::picker-icon {
     gap: 12px !important;
   }
 
-  /* Mobile Carousel Slide Sizing */
-  #curator-feed-default-feed-layout .crt-post,
-  #curator-feed-default-feed-layout .crt-post-c,
-  #curator-feed-default-feed-layout .crt-post-border {
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-
   /* Sidebar Grid: Scoped to .col-12.col-lg-3 so Gallery & /sponsors grids never squash */
   .col-12.col-lg-3:not(:has(> .row)) {
     display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 12px !important;
   }
 
@@ -1315,7 +1384,7 @@ select.form-select::picker-icon {
   .col-12.col-lg-3 > .h2,
   .col-12.col-lg-3 > .h5,
   .col-12.col-lg-3 > .row > [class*="col-"]:has(> h2, > h3, > .h5),
-  .col-12.col-lg-3 > .card:not(:has(img[src*="sponsor"])):not(:has(.ratio-contain)) {
+  .col-12.col-lg-3 > .card:not(:has(img[src*="sponsor" i])):not(:has(.ratio-contain)) {
     grid-column: 1 / -1 !important;
     margin-bottom: 8px !important;
   }
@@ -1326,7 +1395,8 @@ select.form-select::picker-icon {
     padding: 0 !important;
   }
 
-  .col-12.col-lg-3 .card:has(.ratio-contain) img,
+  .col-12.col-lg-3 .card:has(img) .ratio:not(.ratio-cover) img,
+  .col-12.col-lg-3 .card:has(img):not(:has(.ratio-cover)) img,
   .col-12.col-lg-3 div[class*="sponsor"] img {
     max-height: 76px !important;
     height: auto !important;
@@ -1344,7 +1414,8 @@ select.form-select::picker-icon {
 
   /* In-Page Sponsor Lounge & Official Team Partner Cards: Full Mobile Containment */
   div[style*="#0e1117" i],
-  div[style*="14, 17, 23"] {
+  div[style*="14, 17, 23"],
+  div[style*="14,17,23"] {
     max-width: 100% !important;
     width: 100% !important;
     box-sizing: border-box !important;
@@ -1354,7 +1425,9 @@ select.form-select::picker-icon {
 
   .wysiwyg figure.table,
   .card-body figure.table,
-  div[style*="#0e1117" i] figure.table {
+  div[style*="#0e1117" i] figure.table,
+  div[style*="14, 17, 23"] figure.table,
+  div[style*="14,17,23"] figure.table {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -1363,7 +1436,8 @@ select.form-select::picker-icon {
   }
 
   div[style*="#0e1117" i] table,
-  div[style*="14, 17, 23"] table {
+  div[style*="14, 17, 23"] table,
+  div[style*="14,17,23"] table {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -1375,7 +1449,9 @@ select.form-select::picker-icon {
   div[style*="#0e1117" i] table > tbody,
   div[style*="#0e1117" i] table tr,
   div[style*="14, 17, 23"] table > tbody,
-  div[style*="14, 17, 23"] table tr {
+  div[style*="14, 17, 23"] table tr,
+  div[style*="14,17,23"] table > tbody,
+  div[style*="14,17,23"] table tr {
     display: flex !important;
     flex-direction: column !important;
     gap: 10px !important;
@@ -1385,8 +1461,9 @@ select.form-select::picker-icon {
   }
 
   /* Stack header titles neatly left-aligned */
-  div[style*="#0e1117" i] table:not([style*="border-spacing"]) td:not([style*="#ffffff" i]):not(:has(img)),
-  div[style*="14, 17, 23"] table:not([style*="border-spacing"]) td:not([style*="#ffffff" i]):not(:has(img)) {
+  div[style*="#0e1117" i] table:not([style*="border-spacing"]) td:not([style*="#fff" i]):not([style*="255, 255, 255"]):not(:has(img)),
+  div[style*="14, 17, 23"] table:not([style*="border-spacing"]) td:not([style*="#fff" i]):not([style*="255, 255, 255"]):not(:has(img)),
+  div[style*="14,17,23"] table:not([style*="border-spacing"]) td:not([style*="#fff" i]):not([style*="255, 255, 255"]):not(:has(img)) {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -1397,10 +1474,17 @@ select.form-select::picker-icon {
 
   /* Center white sponsor logo plinth cells for both border-spacing and border-collapse cards */
   div[style*="#0e1117" i] table[style*="border-spacing"] td,
-  div[style*="#0e1117" i] table td[style*="#ffffff" i],
+  div[style*="14, 17, 23"] table[style*="border-spacing"] td,
+  div[style*="14,17,23"] table[style*="border-spacing"] td,
+  div[style*="#0e1117" i] table td[style*="#fff" i],
+  div[style*="#0e1117" i] table td[style*="255, 255, 255"],
   div[style*="#0e1117" i] table td:has(> a > img),
-  div[style*="14, 17, 23"] table td[style*="#ffffff" i],
-  div[style*="14, 17, 23"] table td:has(> a > img) {
+  div[style*="14, 17, 23"] table td[style*="#fff" i],
+  div[style*="14, 17, 23"] table td[style*="255, 255, 255"],
+  div[style*="14, 17, 23"] table td:has(> a > img),
+  div[style*="14,17,23"] table td[style*="#fff" i],
+  div[style*="14,17,23"] table td[style*="255, 255, 255"],
+  div[style*="14,17,23"] table td:has(> a > img) {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1414,7 +1498,8 @@ select.form-select::picker-icon {
   }
 
   div[style*="#0e1117" i] table img,
-  div[style*="14, 17, 23"] table img {
+  div[style*="14, 17, 23"] table img,
+  div[style*="14,17,23"] table img {
     max-width: 100% !important;
     width: auto !important;
     height: auto !important;
