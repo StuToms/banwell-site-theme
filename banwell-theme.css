@@ -3,16 +3,19 @@
    Platform:    MyClubPro V3
    Repository:  banwell-site-theme
    File:        banwell-theme.css
-   Version:     2.14.1
+   Version:     2.14.2
    Date:        17 December 2026
-   Build Notes: Mobile Facebook Feed Grid Polish:
-                - Lets the Curator.io card expand cleanly below 768px so
-                  "Powered by Curator.io" sits underneath the 2-column photo
-                  grid with zero overlap.
-                - Replaces the desktop 200px image height with a true 1:1
-                  square frame on mobile grid tiles (less poster cropping) and
-                  adds subtle spacing and rounded corners between tiles.
-                - Retains all v2.14.0 fixes.
+   Build Notes: Real-User Test Hotfix & Mobile Polish:
+                - Fixes mobile menu modal sitting behind the dimmed backdrop by
+                  raising the header/navbar layer above the backdrop whenever a
+                  mobile menu modal inside it is open (keeping desktop Contact
+                  popups and gallery lightboxes cleanly on top of the header).
+                - Wraps long "Proudly Supporting..." subtitles inside dark
+                  Official Team Partner cards on phones so text never clips.
+                - Lets a single mobile sidebar sponsor card (e.g. U14 United)
+                  span full width cleanly instead of leaving an empty half-row.
+                - Gives clickable phone/email links in policy pages extra thumb
+                  tap space on phones.
    ========================================================================== */
 
 /* --- 1. FONTS & DESIGN TOKENS --- */
@@ -439,6 +442,24 @@ body > header .club-colour-bg,
   background-color: var(--banwell-black) !important;
   border-top: none !important;
   border-bottom: 2px solid var(--banwell-red) !important;
+}
+
+/* Raise header/navbar above Bootstrap's modal backdrop only while an in-header
+   mobile nav modal (#MainMenu, #TeamMenu, #CustomMenu, etc.) is open */
+body > header:has(.modal.show, .modal[style*="display: block"]),
+#header:has(.modal.show, .modal[style*="display: block"]),
+.header:has(.modal.show, .modal[style*="display: block"]),
+.main-header:has(.modal.show, .modal[style*="display: block"]),
+nav.club-colour-bg:has(.modal.show, .modal[style*="display: block"]),
+body > header .club-colour-bg:has(.modal.show, .modal[style*="display: block"]),
+.navbar:has(.modal.show, .modal[style*="display: block"]) {
+  z-index: 1060 !important;
+}
+
+body > header .modal.show,
+.navbar .modal.show,
+.modal--mobile-nav.show {
+  z-index: 1065 !important;
 }
 
 .navbar-nav > li,
@@ -1251,8 +1272,10 @@ select.form-select::picker-icon {
     white-space: nowrap !important;
   }
 
-  /* Comfortable vertical tap targets on policy link lists */
-  .wysiwyg ul li a {
+  /* Comfortable vertical tap targets on policy link lists & contact links */
+  .wysiwyg ul li a,
+  .wysiwyg p a[href^="tel:"],
+  .wysiwyg p a[href^="mailto:"] {
     display: inline-block;
     padding: 7px 0;
   }
@@ -1433,7 +1456,8 @@ select.form-select::picker-icon {
   .col-12.col-lg-3 > .h2,
   .col-12.col-lg-3 > .h5,
   .col-12.col-lg-3 > .row > [class*="col-"]:has(> h2, > h3, > .h5),
-  .col-12.col-lg-3 > .card:not(:has(img[src*="sponsor" i])):not(:has(.ratio-contain)) {
+  .col-12.col-lg-3 > .card:not(:has(img[src*="sponsor" i])):not(:has(.ratio-contain)),
+  .col-12.col-lg-3:not(:has(> .card:has(.ratio-contain) ~ .card:has(.ratio-contain))) > .card:has(.ratio-contain) {
     grid-column: 1 / -1 !important;
     margin-bottom: 8px !important;
   }
@@ -1509,7 +1533,7 @@ select.form-select::picker-icon {
     box-sizing: border-box !important;
   }
 
-  /* Stack header titles neatly left-aligned */
+  /* Stack header titles neatly left-aligned and wrap long sponsor subtitles cleanly */
   div[style*="#0e1117" i] table:not([style*="border-spacing"]) td:not([style*="#fff" i]):not([style*="255, 255, 255"]):not(:has(img)),
   div[style*="14, 17, 23"] table:not([style*="border-spacing"]) td:not([style*="#fff" i]):not([style*="255, 255, 255"]):not(:has(img)),
   div[style*="14,17,23"] table:not([style*="border-spacing"]) td:not([style*="#fff" i]):not([style*="255, 255, 255"]):not(:has(img)) {
@@ -1518,7 +1542,22 @@ select.form-select::picker-icon {
     max-width: 100% !important;
     text-align: left !important;
     padding-bottom: 2px !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
     box-sizing: border-box !important;
+  }
+
+  div[style*="#0e1117" i] h3,
+  div[style*="#0e1117" i] span,
+  div[style*="#0e1117" i] strong,
+  div[style*="14, 17, 23"] h3,
+  div[style*="14, 17, 23"] span,
+  div[style*="14, 17, 23"] strong,
+  div[style*="14,17,23"] h3,
+  div[style*="14,17,23"] span,
+  div[style*="14,17,23"] strong {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
   }
 
   /* Center white sponsor logo plinth cells for both border-spacing and border-collapse cards */
