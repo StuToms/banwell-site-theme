@@ -3,18 +3,15 @@
    Platform:    MyClubPro V3
    Repository:  banwell-site-theme
    File:        banwell-theme.css
-   Version:     2.14.5-xmas
+   Version:     2.14.6-xmas
    Date:        18 December 2026
-   Build Notes: Seasonal Festive Snowfall + Accumulating Drift (revert to v2.14.3):
-                - Keeps the two gentle drifting snowflake layers from v2.14.4-xmas.
-                - Adds a soft, two-tone rolling snowdrift along the red bottom edge
-                  of the menu bar that builds gradually from bare to a low capped
-                  mound over ~60 seconds per page (max ~12-14px desktop, ~9-11px
-                  phone — well below the centered white menu text & hamburger).
-                - Placed at z-index: -1 inside the navbar stacking context with
-                  pointer-events: none and GPU scaleY/opacity so dropdowns stay
-                  full-width, links/hamburger stay 100% clickable, and layout never
-                  shifts. Pauses as a light static dusting under reduced motion.
+   Build Notes: Seasonal Festive Snowfall + Cross-Page Snowdrift (revert to v2.14.3):
+                - Keeps the exact snowfall & two-tone rolling snowdrift from
+                  v2.14.5-xmas.
+                - Reads the optional --bs elapsed-seconds custom property set in
+                  <head> (via tab-only sessionStorage) so the snowdrift keeps its
+                  exact accumulated height as visitors browse from page to page,
+                  falling back cleanly to 0s (per-page build-up) when unavailable.
    ========================================================================== */
 
 /* --- 1. FONTS & DESIGN TOKENS --- */
@@ -1779,6 +1776,7 @@ body > header > nav.navbar::before {
     radial-gradient(ellipse 75px 9px at 0px 100%, rgba(218, 232, 248, 0.45) 88%, rgba(218, 232, 248, 0) 100%),
     radial-gradient(ellipse 75px 9px at 420px 100%, rgba(218, 232, 248, 0.45) 88%, rgba(218, 232, 248, 0) 100%) !important;
   animation: bfcSnowPile 72s ease-out 4s both !important;
+  animation-delay: calc(4s - var(--bs, 0s)) !important;
 }
 
 /* Front layer: crisp soft white snowbank (310px seamless tile, coprime to 420px) */
@@ -1792,6 +1790,7 @@ body > header > nav.navbar::after {
     radial-gradient(ellipse 62px 8px at 310px 100%, rgba(255, 255, 255, 0.92) 88%, rgba(255, 255, 255, 0) 100%),
     linear-gradient(to top, rgba(255, 255, 255, 0.94) 0, rgba(255, 255, 255, 0.94) 2px, rgba(255, 255, 255, 0) 3.5px) !important;
   animation: bfcSnowPile 60s ease-out 1.5s both !important;
+  animation-delay: calc(1.5s - var(--bs, 0s)) !important;
 }
 
 @keyframes bfcSnowPile {
