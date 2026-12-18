@@ -3,21 +3,16 @@
    Platform:    MyClubPro V3
    Repository:  banwell-site-theme
    File:        banwell-theme.css
-   Version:     2.14.3
-   Date:        17 December 2026
-   Build Notes: UX Quick Wins & Layout Polish:
-                - Fixes invalid nested :has() selector in mobile sidebar grid
-                  that prevented KIT SPONSORS headings from spanning full width,
-                  and spans single-sponsor mobile rows (e.g. U14 United) cleanly.
-                - Trims excess empty blurred-green space above the homepage
-                  fixtures bar (from the hidden match-report row & py-lg-7) and
-                  removes the 40px pale strip between the fixtures bar and red
-                  social footer (separated by a subtle hairline divider).
-                - Polishes mobile team sub-navigation tabs (removes stray left
-                  indent, slightly tighter padding, and shows a subtle 3px
-                  scroll bar only when a tab row overflows sideways).
-                - Adds clean vertical spacing for plain section headings and
-                  bullet lists inside policy/info pages.
+   Version:     2.14.4-xmas
+   Date:        18 December 2026
+   Build Notes: Seasonal Festive Snowfall (reversible by switching back to v2.14.3):
+                - Adds two gentle, subtle layers of drifting white snowflakes
+                  across the entire black top header and menu bar (behind the
+                  crest, title, FA badge, nav links, and dropdown menus).
+                - Uses seamless tiled radial-gradient backgrounds (no overflow
+                  clipping on header, so dropdowns and mobile nav modals stay
+                  completely unaffected) with pointer-events: none.
+                - Pauses movement automatically under prefers-reduced-motion.
    ========================================================================== */
 
 /* --- 1. FONTS & DESIGN TOKENS --- */
@@ -1673,5 +1668,93 @@ select.form-select::picker-icon {
   .charter-standard img {
     height: 34px !important;
     max-width: 125px !important;
+  }
+}
+
+/* ==========================================================================
+   11. SEASONAL FESTIVE SNOWFALL (v2.14.4-xmas — revert to v2.14.3 in Jan)
+   ========================================================================== */
+
+body > header {
+  background-color: var(--banwell-black) !important;
+}
+
+/* Keep inner header & menu bar strips transparent so one seamless snowfall
+   drifts behind the crest, title, FA badge, and nav links without a seam */
+body > header .header-top {
+  position: relative !important;
+  z-index: 2 !important;
+  background-color: transparent !important;
+}
+
+body > header nav.club-colour-bg,
+body > header > .club-colour-bg:not(.modal),
+body > header .navbar,
+body > header .navbar-default,
+body > header .header-navigation {
+  background-color: transparent !important;
+}
+
+body > header::before,
+body > header::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 2px !important;
+  left: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  background-repeat: repeat !important;
+}
+
+/* Layer 1: smaller, slower distant flakes (300x180 seamless tile) */
+body > header::before {
+  background-size: 300px 180px !important;
+  background-image:
+    radial-gradient(1.5px 1.5px at 26px 22px, rgba(255, 255, 255, 0.45) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(2px 2px at 78px 54px, rgba(255, 255, 255, 0.52) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.5px 1.5px at 132px 18px, rgba(255, 255, 255, 0.38) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(2px 2px at 188px 72px, rgba(255, 255, 255, 0.48) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.5px 1.5px at 246px 34px, rgba(255, 255, 255, 0.42) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.5px 1.5px at 48px 118px, rgba(255, 255, 255, 0.4) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(2.2px 2.2px at 112px 146px, rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.5px 1.5px at 166px 124px, rgba(255, 255, 255, 0.36) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(2px 2px at 222px 158px, rgba(255, 255, 255, 0.5) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.5px 1.5px at 276px 104px, rgba(255, 255, 255, 0.44) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.8px 1.8px at 148px 86px, rgba(255, 255, 255, 0.42) 55%, rgba(255, 255, 255, 0) 100%) !important;
+  animation: bfcSnowDriftSlow 54s linear infinite !important;
+}
+
+/* Layer 2: slightly brighter, softer foreground flakes (360x200 seamless tile) */
+body > header::after {
+  background-size: 360px 200px !important;
+  background-image:
+    radial-gradient(2.8px 2.8px at 42px 38px, rgba(255, 255, 255, 0.72) 45%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(3.5px 3.5px at 138px 26px, rgba(255, 255, 255, 0.62) 40%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(2.5px 2.5px at 234px 64px, rgba(255, 255, 255, 0.76) 45%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(3.2px 3.2px at 318px 42px, rgba(255, 255, 255, 0.58) 40%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(3px 3px at 88px 142px, rgba(255, 255, 255, 0.66) 45%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(2.4px 2.4px at 186px 118px, rgba(255, 255, 255, 0.7) 45%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(3.8px 3.8px at 278px 162px, rgba(255, 255, 255, 0.55) 38%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(2.6px 2.6px at 336px 134px, rgba(255, 255, 255, 0.68) 45%, rgba(255, 255, 255, 0) 100%) !important;
+  animation: bfcSnowDriftMid 44s linear infinite !important;
+}
+
+@keyframes bfcSnowDriftSlow {
+  from { background-position: 0 0; }
+  to { background-position: 300px 1080px; }
+}
+
+@keyframes bfcSnowDriftMid {
+  from { background-position: 0 0; }
+  to { background-position: 360px 1600px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body > header::before,
+  body > header::after {
+    animation: none !important;
+    opacity: 0.45 !important;
   }
 }
